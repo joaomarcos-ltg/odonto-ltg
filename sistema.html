@@ -19,6 +19,12 @@
   if (localStorage.getItem("odonto_ltg_auth") === PIN_CORRETO) {
     document.getElementById("authGate").style.display = "none";
   }
+  function bloquearSistema() {
+    localStorage.removeItem("odonto_ltg_auth");
+    document.getElementById("pinInput").value = "";
+    document.getElementById("pinErro").classList.add("hidden");
+    document.getElementById("authGate").style.display = "flex";
+  }
   function validarPin() {
     const val = document.getElementById("pinInput").value.trim();
     if (val === PIN_CORRETO) {
@@ -602,11 +608,11 @@
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
       <p><strong>OdontoLTG</strong> • Tecnologia Zero Papel por Legião Técnica Group © 2026</p>
       <div class="flex items-center gap-3 flex-wrap justify-center">
-        <a href="https://termos.legiaotecnica.com.br/#lgpd" target="_blank" class="hover:text-white transition">LGPD</a>
+        <a href=\"/politicas.html#lgpd\" class=\"hover:text-white transition\">LGPD</a>
         <span>•</span>
-        <a href="https://termos.legiaotecnica.com.br/#termos" target="_blank" class="hover:text-white transition">Termos de Uso</a>
+        <a href=\"/politicas.html#termos\" class=\"hover:text-white transition\">Termos de Uso</a>
         <span>•</span>
-        <a href="https://termos.legiaotecnica.com.br/#privacidade" target="_blank" class="hover:text-white transition">Privacidade</a>
+        <a href=\"/politicas.html#privacidade\" class=\"hover:text-white transition\">Privacidade</a>
       </div>
     </div>
   </footer>
