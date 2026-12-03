@@ -1,4 +1,35 @@
 <!DOCTYPE html>
+<div id="authGate" class="fixed inset-0 z-[100] bg-[#4A1C21] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-8 text-center">
+    <img src="/icone-nadia.png" alt="Dra. Nadia Echeto" class="w-16 h-16 mx-auto mb-4 object-contain" />
+    <h2 class="text-xl font-bold text-gray-900">Área Clínica Restrita</h2>
+    <p class="text-sm text-gray-500 mt-1 mb-6">Acesso exclusivo para a Dra. Nadia e equipe do consultório.</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="Digite a senha de acesso"
+      onkeydown="if(event.key==='Enter') validarPin()"
+      class="w-full px-4 py-3 border border-gray-300 rounded-xl text-center text-lg tracking-widest focus:outline-none focus:border-[#722C33]" />
+    <p id="pinErro" class="text-xs text-red-600 mt-2 hidden">Senha incorreta. Tente novamente.</p>
+    <button onclick="validarPin()" class="w-full mt-4 bg-[#722C33] hover:bg-[#5a2228] text-white font-semibold py-3 rounded-xl transition">
+      Entrar no Sistema
+    </button>
+    <a href="/" class="inline-block mt-4 text-xs text-gray-400 hover:text-gray-600">← Voltar ao site público</a>
+  </div>
+</div>
+<script>
+  const PIN_CORRETO = "125474";
+  if (localStorage.getItem("odonto_ltg_auth") === PIN_CORRETO) {
+    document.getElementById("authGate").style.display = "none";
+  }
+  function validarPin() {
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === PIN_CORRETO) {
+      localStorage.setItem("odonto_ltg_auth", PIN_CORRETO);
+      document.getElementById("authGate").style.display = "none";
+    } else {
+      document.getElementById("pinErro").classList.remove("hidden");
+    }
+  }
+</script>
+
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
