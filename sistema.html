@@ -119,10 +119,17 @@
       </div>
       <div class="flex items-center gap-4">
         <span id="badge-dentista-ativo" class="text-emerald-400 font-semibold"></span>
-        <a href="https://sites.legiaotecnica.com.br" class="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 transition">
-          <i class="fa-solid fa-arrow-left text-[10px]"></i>
-          <span>Portal LTG</span>
-        </a>
+        <div class="flex items-center gap-2.5">
+          <button onclick="bloquearSistema()" title="Bloquear tela e exigir senha"
+            class="px-2.5 py-1 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-amber-200 border border-amber-400/30 font-bold text-[11px] flex items-center gap-1 transition">
+            <i class="fa-solid fa-lock text-[10px]"></i>
+            <span>Bloquear</span>
+          </button>
+          <a href="/" class="text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 transition">
+            <i class="fa-solid fa-house text-[10px]"></i>
+            <span>Home</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -604,15 +611,15 @@
   </main>
 
   <!-- RODAPÉ LTG -->
-  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-6 px-4 text-xs mt-12 no-print">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p><strong>OdontoLTG</strong> • Tecnologia Zero Papel por Legião Técnica Group © 2026</p>
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 pt-6 pb-14 sm:pb-6 px-4 text-xs mt-12 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 sm:pr-24">
+      <p><strong>OdontoLTG</strong> • Tecnologia Zero Papel desenvolvido por <a href="https://legiaotecnica.com.br/#sites" target="_blank" rel="noopener" class="font-bold text-amber-400 hover:text-amber-300">LTG</a> © 2026</p>
       <div class="flex items-center gap-3 flex-wrap justify-center">
-        <a href=\"/politicas.html#lgpd\" class=\"hover:text-white transition\">LGPD</a>
+        <a href="/politicas.html#lgpd" class="hover:text-white transition">LGPD</a>
         <span>•</span>
-        <a href=\"/politicas.html#termos\" class=\"hover:text-white transition\">Termos de Uso</a>
+        <a href="/politicas.html#termos" class="hover:text-white transition">Termos de Uso</a>
         <span>•</span>
-        <a href=\"/politicas.html#privacidade\" class=\"hover:text-white transition\">Privacidade</a>
+        <a href="/politicas.html#privacidade" class="hover:text-white transition">Privacidade</a>
       </div>
     </div>
   </footer>
@@ -1011,13 +1018,13 @@
   </script>
 
 <!-- Botões Flutuantes Topo e Rodapé -->
-<div class="fixed bottom-5 right-5 z-40 flex flex-col gap-2">
+<div class="fixed bottom-3 right-3 z-40 flex flex-row gap-1.5 no-print">
   <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Ir para o topo"
-    class="w-10 h-10 rounded-full bg-[#722C33]/90 hover:bg-[#722C33] text-white shadow-lg flex items-center justify-center transition backdrop-blur-sm border border-white/20">
+    class="w-8 h-8 rounded-full bg-[#722C33]/85 hover:bg-[#722C33] text-white text-xs shadow-md flex items-center justify-center transition backdrop-blur-sm border border-white/20">
     ↑
   </button>
   <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="Ir para o rodapé"
-    class="w-10 h-10 rounded-full bg-[#722C33]/90 hover:bg-[#722C33] text-white shadow-lg flex items-center justify-center transition backdrop-blur-sm border border-white/20">
+    class="w-8 h-8 rounded-full bg-[#722C33]/85 hover:bg-[#722C33] text-white text-xs shadow-md flex items-center justify-center transition backdrop-blur-sm border border-white/20">
     ↓
   </button>
 </div>
