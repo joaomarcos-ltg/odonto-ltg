@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartão Digital | Dra. Nadia Garcia Echeto Silva — Cirurgiã-Dentista</title>
+  <meta name="description" content="Cartão de visitas digital oficial da Dra. Nadia Garcia Echeto Silva (CRO-SP 125.474) — Guaiçara - SP." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="icon" type="image/png" href="/favicon.png?v=4" />
+  <meta name="theme-color" content="#722c33" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-stone-200 via-stone-100 to-rose-100/60 flex items-center justify-center p-4 font-['Plus_Jakarta_Sans']">
+
+  <main class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-stone-200/80 overflow-hidden">
+    <!-- Topo Elegante -->
+    <div class="bg-gradient-to-r from-[#592026] via-[#722c33] to-[#8a3b42] h-28 relative flex items-center justify-center">
+      <span class="text-[11px] uppercase tracking-[0.2em] text-rose-100/80 font-semibold -mt-8">Odontologia • Guaiçara - SP</span>
+    </div>
+
+    <!-- Medalhão Central com Logo (Pronto para receber foto quando ela enviar) -->
+    <div class="px-6 pb-8 -mt-14 text-center">
+      <div class="w-28 h-28 mx-auto rounded-full bg-white p-3 shadow-lg border-4 border-white flex items-center justify-center">
+        <img src="/icone-nadia.png" alt="Ícone Dra. Nadia Echeto" class="w-full h-full object-contain" />
+      </div>
+
+      <div class="mt-3">
+        <img src="/logo-nadia.png" alt="Nadia Echeto" class="h-12 mx-auto object-contain" />
+      </div>
+
+      <h1 class="font-['Cormorant_Garamond'] text-2xl font-bold text-stone-900 mt-3 leading-tight">
+        Dra. Nadia Garcia Echeto Silva
+      </h1>
+      <p class="text-xs font-bold uppercase tracking-wider text-[#722c33] mt-0.5">
+        Cirurgiã-Dentista • CRO-SP 125.474
+      </p>
+      <p class="text-xs text-stone-500 mt-1.5">
+        Rua Antônio Buzinaro, 64 — Centro, Guaiçara - SP
+      </p>
+
+      <!-- Botões de Ação Rápida -->
+      <div class="mt-6 space-y-2.5 text-sm">
+        <a href="https://wa.me/5514998170023?text=Ol%C3%A1%20Dra.%20Nadia!%20Peguei%20seu%20contato%20pelo%20Cart%C3%A3o%20Digital%20e%20gostaria%20de%20agendar%20uma%20consulta." target="_blank"
+          class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md transition flex items-center justify-center gap-2.5">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          <span>Agendar pelo WhatsApp</span>
+        </a>
+
+        <button onclick="baixarVCard()"
+          class="w-full py-3.5 px-4 rounded-2xl bg-[#722c33] hover:bg-[#592026] text-white font-bold shadow-sm transition flex items-center justify-center gap-2.5">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Salvar Contato na Agenda</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+          <a href="tel:+551435471474"
+            class="py-3 px-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-phone text-[#722c33]"></i>
+            <span>(14) 3547-1474</span>
+          </a>
+
+          <a href="https://www.google.com/maps/search/?api=1&query=Rua+Ant%C3%B4nio+Buzinaro%2C+64+-+Centro%2C+Guai%C3%A7ara+-+SP" target="_blank"
+            class="py-3 px-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-location-dot text-[#722c33]"></i>
+            <span>Localização</span>
+          </a>
+        </div>
+
+        <a href="https://nadiaechetoodontologia.com.br"
+          class="w-full py-3 px-4 rounded-2xl border border-stone-300 hover:bg-stone-50 text-stone-700 font-bold text-xs transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-globe text-[#722c33]"></i>
+          <span>Acessar Site Oficial</span>
+        </a>
+      </div>
+
+      <!-- QR Code para Balcão / Compartilhamento -->
+      <div class="mt-7 pt-5 border-t border-stone-200 flex flex-col items-center">
+        <div class="p-2.5 bg-white rounded-2xl border border-stone-200 shadow-sm">
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fnadiaechetoodontologia.com.br%2Fcartao.html"
+            alt="QR Code Cartão Digital Dra. Nadia Echeto"
+            class="w-32 h-32"
+          />
+        </div>
+        <span class="text-[11px] text-stone-500 mt-2">Aponte a câmera para compartilhar este cartão</span>
+      </div>
+
+      <p class="text-[10px] text-stone-400 mt-5">
+        Tecnologia Digital por <a href="https://legiaotecnica.com.br" target="_blank" class="font-semibold hover:underline">Legião Técnica Group</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    function baixarVCard() {
+      const vcard = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'N:Echeto Silva;Nadia;Garcia;Dra.;',
+        'FN:Dra. Nadia Garcia Echeto Silva - Dentista',
+        'ORG:Consultório Odontológico Dra. Nadia Echeto',
+        'TITLE:Cirurgiã-Dentista (CRO-SP 125.474)',
+        'TEL;TYPE=CELL,VOICE,WHATSAPP:+5514998170023',
+        'TEL;TYPE=WORK,VOICE:+551435471474',
+        'ADR;TYPE=WORK:;;Rua Antônio Buzinaro, 64 - Centro;Guaiçara;SP;;Brasil',
+        'URL:https://nadiaechetoodontologia.com.br',
+        'END:VCARD'
+      ].join('\n');
+
+      const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Dra_Nadia_Echeto_Dentista.vcf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
