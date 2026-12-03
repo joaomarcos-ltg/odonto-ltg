@@ -196,6 +196,11 @@
           <button onclick="irParaHoje()" class="px-3.5 py-2 rounded-xl bg-bordo-700 hover:bg-bordo-800 text-white font-bold text-xs transition">
             Hoje
           </button>
+          <button id="btnVozAgenda" onclick="iniciarAgendamentoPorVoz()" title="Fale o horário, nome, telefone e procedimento"
+            class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+            <i class="fa-solid fa-microphone"></i>
+            <span class="hidden sm:inline">Agendar por Voz</span>
+          </button>
           <button onclick="imprimirHistoricoAgenda()" title="Gerar PDF com todo o histórico de agendamentos"
             class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-xs flex items-center gap-1.5 transition">
             <i class="fa-solid fa-file-pdf text-amber-300"></i>
@@ -729,10 +734,14 @@
         return `
           <div class="px-4 py-2 grid grid-cols-12 gap-2 items-center ${preenchido ? 'bg-bordo-50/60' : 'hover:bg-stone-50'} transition">
             <div class="col-span-2 sm:col-span-1 font-bold text-xs ${preenchido ? 'text-bordo-800' : 'text-stone-500'}">${hora}</div>
-            <div class="col-span-5 sm:col-span-4">
+            <div class="col-span-5 sm:col-span-4 flex items-center gap-1">
               <input type="text" value="${reg.nome}" placeholder="Disponível..."
                 onchange="salvarSlot('${dataSel}', '${hora}', 'nome', this.value)"
                 class="w-full bg-transparent border-b border-transparent focus:border-bordo-500 focus:bg-white rounded px-2 py-1 text-xs font-semibold text-stone-800 focus:outline-none">
+              <button onclick="ditarCampoAgenda('${dataSel}', '${hora}', 'nome', this)" title="Falar nome do paciente"
+                class="text-stone-400 hover:text-bordo-700 p-1 rounded transition">
+                <i class="fa-solid fa-microphone text-[11px]"></i>
+              </button>
             </div>
             <div class="col-span-5 sm:col-span-3">
               <input type="text" value="${reg.tel}" placeholder="(14) 99999-9999"
@@ -1025,6 +1034,120 @@
       alert('Dados do consultório atualizados em todos os documentos!');
     });
 
+
+
+    // ================= RECONHECIMENTO DE VOZ (PT-BR) =================
+    function criarReconhecedorVoz() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Seu navegador não suporta ditado por voz. Recomendamos usar o Google Chrome ou Safari atualizado.");
+        return null;
+      }
+      const rec = new SpeechRecognition();
+      rec.lang = "pt-BR";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      return rec;
+    }
+
+    function ditarCampoAgenda(dataSel, hora, campo, btnEl) {
+      const rec = criarReconhecedorVoz();
+      if (!rec) return;
+
+      const iconeOriginal = btnEl.innerHTML;
+      btnEl.innerHTML = '<i class="fa-solid fa-circle-dot text-red-600 animate-pulse text-[11px]"></i>';
+
+      rec.onresult = (event) => {
+        let texto = event.results[0][0].transcript.trim();
+        texto = texto.replace(/\.$/, "");
+        texto = texto.replace(/\b\w/g, l => l.toUpperCase());
+        salvarSlot(dataSel, hora, campo, texto);
+      };
+
+      rec.onerror = () => {
+        btnEl.innerHTML = iconeOriginal;
+      };
+
+      rec.onend = () => {
+        btnEl.innerHTML = iconeOriginal;
+      };
+
+      rec.start();
+    }
+
+    function iniciarAgendamentoPorVoz() {
+      const rec = criarReconhecedorVoz();
+      if (!rec) return;
+
+      const btn = document.getElementById("btnVozAgenda");
+      const htmlOriginal = btn.innerHTML;
+      btn.classList.replace("bg-amber-600", "bg-red-600");
+      btn.innerHTML = '<i class="fa-solid fa-wave-square animate-pulse"></i><span>Ouvindo...</span>';
+
+      rec.onresult = (event) => {
+        const frase = event.results[0][0].transcript.trim();
+        processarFraseAgendamento(frase);
+      };
+
+      rec.onerror = (e) => {
+        alert("Não foi possível captar o áudio (" + e.error + "). Verifique a permissão do microfone.");
+      };
+
+      rec.onend = () => {
+        btn.classList.replace("bg-red-600", "bg-amber-600");
+        btn.innerHTML = htmlOriginal;
+      };
+
+      rec.start();
+    }
+
+    function processarFraseAgendamento(frase) {
+      const dataSel = document.getElementById("dataAgenda").value;
+      let texto = frase;
+
+      // 1. Extrai horário (ex: "14:30", "14 horas", "9 e meia", "15h")
+      let horaEncontrada = null;
+      const matchHora = texto.match(/\b([01]?\d|2[0-3])\s*(?::|h|horas?|e)\s*(30|00|meia)?\b/i);
+      if (matchHora) {
+        const hh = String(matchHora[1]).padStart(2, "0");
+        const minRaw = (matchHora[2] || "00").toLowerCase();
+        const mm = (minRaw === "30" || minRaw === "meia") ? "30" : "00";
+        const candidata = `${hh}:${mm}`;
+        if (HORARIOS.includes(candidata)) {
+          horaEncontrada = candidata;
+          texto = texto.replace(matchHora[0], " ");
+        }
+      }
+
+      if (!horaEncontrada) {
+        alert(`Ouvi: "${frase}"\n\nDiga primeiro o horário (ex: "14 e 30 Maria Silva limpeza") ou clique no microfone ao lado do horário desejado.`);
+        return;
+      }
+
+      // 2. Extrai telefone se falado
+      let telEncontrado = "";
+      const matchTel = texto.match(/(?:telefone|celular|whats(?:app)?)?\s*((?:\(?\d{2}\)?\s*)?9?\d{4}[\s-]?\d{4})/i);
+      if (matchTel) {
+        telEncontrado = matchTel[1].trim();
+        texto = texto.replace(matchTel[0], " ");
+      }
+
+      // 3. Limpa conectivos e separa nome / procedimento
+      texto = texto.replace(/\b(paciente|para|procedimento|às|as)\b/gi, " ").replace(/\s+/g, " ").trim();
+      const partes = texto.split(/\s+(?:limpeza|canal|avaliação|extração|restauração|clareamento|prótese|retorno|urgência)\b/i);
+      const nome = (partes[0] || "").replace(/\b\w/g, l => l.toUpperCase()).trim();
+      const procMatch = texto.match(/\b(limpeza|canal|avaliação|extração|restauração|clareamento|prótese|retorno|urgência.*)$/i);
+      const obs = procMatch ? procMatch[1].replace(/^\w/, l => l.toUpperCase()) : "";
+
+      if (!agendaDados[dataSel]) agendaDados[dataSel] = {};
+      agendaDados[dataSel][horaEncontrada] = {
+        nome: nome || "Paciente (via voz)",
+        tel: telEncontrado,
+        obs: obs
+      };
+      localStorage.setItem("odonto_ltg_agenda", JSON.stringify(agendaDados));
+      renderizarAgenda();
+    }
 
     // ================= PDF HISTÓRICO & BACKUP =================
     function imprimirHistoricoAgenda() {
