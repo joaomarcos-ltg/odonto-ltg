@@ -196,6 +196,22 @@
           <button onclick="irParaHoje()" class="px-3.5 py-2 rounded-xl bg-bordo-700 hover:bg-bordo-800 text-white font-bold text-xs transition">
             Hoje
           </button>
+          <button onclick="imprimirHistoricoAgenda()" title="Gerar PDF com todo o histórico de agendamentos"
+            class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-file-pdf text-amber-300"></i>
+            <span class="hidden md:inline">PDF Histórico</span>
+          </button>
+          <button onclick="exportarBackupOdonto()" title="Baixar cópia de segurança (Backup)"
+            class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1 transition">
+            <i class="fa-solid fa-download"></i>
+            <span class="hidden lg:inline">Backup</span>
+          </button>
+          <label title="Restaurar arquivo de Backup"
+            class="cursor-pointer px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-xs flex items-center gap-1 transition">
+            <i class="fa-solid fa-upload"></i>
+            <span class="hidden lg:inline">Restaurar</span>
+            <input type="file" accept=".json" onchange="importarBackupOdonto(event)" class="hidden" />
+          </label>
         </div>
       </div>
 
@@ -1008,6 +1024,148 @@
       aplicarPerfil();
       alert('Dados do consultório atualizados em todos os documentos!');
     });
+
+
+    // ================= PDF HISTÓRICO & BACKUP =================
+    function imprimirHistoricoAgenda() {
+      const datas = Object.keys(agendaDados).sort();
+      let linhas = "";
+      let totalConsultas = 0;
+
+      datas.forEach(data => {
+        const dataBr = data.split('-').reverse().join('/');
+        const horariosDia = Object.keys(agendaDados[data]).sort();
+        horariosDia.forEach(hora => {
+          const reg = agendaDados[data][hora];
+          if (reg && reg.nome && reg.nome.trim() !== "") {
+            totalConsultas++;
+            linhas += `
+              <tr>
+                <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-weight:600;">${dataBr}</td>
+                <td style="padding:8px;border-bottom:1px solid #e5e7eb;color:#722c33;font-weight:700;">${hora}</td>
+                <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-weight:600;">${reg.nome}</td>
+                <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${reg.tel || "-"}</td>
+                <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${reg.obs || "-"}</td>
+              </tr>
+            `;
+          }
+        });
+      });
+
+      if (totalConsultas === 0) {
+        alert("Ainda não há pacientes agendados para gerar o histórico em PDF.");
+        return;
+      }
+
+      const janela = window.open("", "_blank");
+      janela.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Histórico de Agendamentos — ${perfil.nome}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #1f2937; padding: 32px; }
+            .topo { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #722c33; padding-bottom: 14px; margin-bottom: 20px; }
+            .topo h1 { margin: 0; font-size: 20px; color: #722c33; }
+            .topo p { margin: 3px 0 0; font-size: 12px; color: #4b5563; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th { background: #722c33; color: #fff; text-align: left; padding: 9px 8px; }
+            .rodape { margin-top: 24px; font-size: 11px; color: #6b7280; display: flex; justify-content: space-between; border-top: 1px solid #e5e7eb; padding-top: 10px; }
+          </style>
+        </head>
+        <body>
+          <div class="topo">
+            <div>
+              <h1>${perfil.nome}</h1>
+              <p>Cirurgiã-Dentista • ${perfil.cro} • ${perfil.endereco} — ${perfil.cidade}</p>
+            </div>
+            <div style="text-align:right;font-size:11px;color:#4b5563;">
+              <strong>Relatório Histórico de Agendamentos</strong><br/>
+              Emitido em: ${new Date().toLocaleString('pt-BR')}<br/>
+              Total de registros: <strong>${totalConsultas}</strong>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Horário</th>
+                <th>Paciente</th>
+                <th>WhatsApp / Celular</th>
+                <th>Procedimento / Obs.</th>
+              </tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+          <div class="rodape">
+            <span>OdontoLTG • Tecnologia Zero Papel & LGPD</span>
+            <span>Documento gerado para controle interno do consultório</span>
+          </div>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      janela.document.close();
+    }
+
+    function exportarBackupOdonto() {
+      const pacote = {
+        sistema: "OdontoLTG",
+        exportadoEm: new Date().toISOString(),
+        perfil,
+        agendaDados,
+        prontuarios,
+        assinaturaDra: localStorage.getItem('odonto_ltg_sig_dentista') || null
+      };
+      const blob = new Blob([JSON.stringify(pacote, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dataHoje = new Date().toISOString().split("T")[0];
+      a.href = url;
+      a.download = `Backup_Consultorio_Dra_Nadia_${dataHoje}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importarBackupOdonto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const dados = JSON.parse(e.target.result);
+          if (!dados.agendaDados && !dados.prontuarios) {
+            alert("Arquivo de backup inválido.");
+            return;
+          }
+          if (dados.perfil) {
+            perfil = dados.perfil;
+            localStorage.setItem('odonto_ltg_perfil', JSON.stringify(perfil));
+          }
+          if (dados.agendaDados) {
+            agendaDados = dados.agendaDados;
+            localStorage.setItem('odonto_ltg_agenda', JSON.stringify(agendaDados));
+          }
+          if (dados.prontuarios) {
+            prontuarios = dados.prontuarios;
+            localStorage.setItem('odonto_ltg_prontuarios', JSON.stringify(prontuarios));
+          }
+          if (dados.assinaturaDra) {
+            localStorage.setItem('odonto_ltg_sig_dentista', dados.assinaturaDra);
+          }
+          aplicarPerfil();
+          renderizarAgenda();
+          renderizarProntuarios();
+          alert("Backup restaurado com sucesso!");
+        } catch (err) {
+          alert("Erro ao ler o arquivo de backup.");
+        }
+      };
+      reader.readAsText(file);
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       aplicarPerfil();
